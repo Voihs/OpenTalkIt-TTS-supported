@@ -55,26 +55,21 @@ dotnet run --project OpenTalkIt/OpenTalkIt.csproj
 
 ### Android
 
-No Android Studio and no NDK. `dist/setup-android.sh` installs a private
-toolchain in `~/.cache/opentalkit-android` (a .NET 10 SDK with the android
-workload, OpenJDK 17, and only the Android SDK platform/build tools); delete
-that folder to uninstall. Then:
+GitHub Actions builds APKs on pull requests, pushes to `master`, and manual
+runs. To download one, open the repository's **Actions** tab, select a
+successful **Build Android APK** run, and download its
+**OpenTalkIt-Android-APKs** artifact. Extract the downloaded ZIP:
 
-```
-dist/build-android.sh     # -> dist/zips/OpenTalkIt-android.apk
-adb install -r dist/zips/OpenTalkIt-android.apk
-```
+- `OpenTalkIt-android-arm64.apk` is for most Android phones and tablets.
+- `OpenTalkIt-android-x64.apk` is for x64 Android emulators.
 
-`libtispeech.so` is cross-compiled with zig: it needs nothing beyond plain libc
-calls, whose ABI musl and Android's bionic share, so zig's musl target links it
-against bionic's `libc.so` directly. The same project builds the APK
-(`-p:OpenTalkItAndroid=true -f net10.0-android`); `Platforms/Android` holds the
-activity, an `AudioTrack` player, and an Android system TTS service. After
-installing the APK, select **OpenTalkIt TTS** in Android's Text-to-speech
-settings to use it as the system engine. Its English fallback uses Child
-personality with pitch 350, speed 130, Sung pitch quality, and Breathy vocal
-effort. Below 600 px wide the UI switches to a portrait layout. The APK is
-signed with the local debug key, which is fine for sideloading.
+The workflow builds the native speech libraries and APKs; you do not need to
+install Android Studio or the NDK. The APKs use a debug signing key and are
+suitable for sideloading. After installing, select **OpenTalkIt TTS** in
+Android's Text-to-speech settings to use it as the system engine. Its English
+fallback uses Child personality with pitch 350, speed 130, Sung pitch quality,
+and Breathy vocal effort. Below 600 px wide the UI switches to a portrait
+layout.
 
 ## Project Structure
 
