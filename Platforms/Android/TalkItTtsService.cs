@@ -23,7 +23,7 @@ public sealed class TalkItTtsService : TextToSpeechService
     private NativeTiSpeechBackend? _backend;
     private CancellationTokenSource? _activeRequest;
 
-    protected override void OnCreate()
+    public override void OnCreate()
     {
         base.OnCreate();
 
@@ -35,14 +35,27 @@ public sealed class TalkItTtsService : TextToSpeechService
 
     protected override string[] OnGetLanguage() => ["eng", "USA", ""];
 
-    protected override int OnIsLanguageAvailable(string language, string country, string variant) =>
+    protected override int OnIsLanguageAvailable(string? language, string? country, string? variant) =>
         IsEnglish(language) ? LanguageAvailable : LanguageNotSupported;
 
-    protected override int OnLoadLanguage(string language, string country, string variant) =>
+    protected override int OnLoadLanguage(string? language, string? country, string? variant) =>
         OnIsLanguageAvailable(language, country, variant);
 
-    protected override void OnSynthesizeText(SynthesisRequest request, SynthesisCallback callback)
+    protected override void OnSynthesizeText(SynthesisRequest? request, ISynthesisCallback? callback)
     {
+        if (callback is null)
+        {
+            Log.Error(LogTag, "Android supplied no synthesis callback.");
+            return;
+        }
+
+        if (request is null)
+        {
+            Log.Error(LogTag, "Android supplied no synthesis request.");
+            callback.Error();
+            return;
+        }
+
         var backend = _backend;
         if (backend is not ITiPcmRenderer { CanRender: true } renderer)
         {
@@ -118,7 +131,7 @@ public sealed class TalkItTtsService : TextToSpeechService
             _activeRequest?.Cancel();
     }
 
-    protected override void OnDestroy()
+    public override void OnDestroy()
     {
         OnStop();
         lock (_synthesisGate)
