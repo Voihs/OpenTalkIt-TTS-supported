@@ -69,9 +69,12 @@ adb install -r dist/zips/OpenTalkIt-android.apk
 calls, whose ABI musl and Android's bionic share, so zig's musl target links it
 against bionic's `libc.so` directly. The same project builds the APK
 (`-p:OpenTalkItAndroid=true -f net10.0-android`); `Platforms/Android` holds the
-activity and an `AudioTrack` player. Below 600 px wide the UI switches to a
-portrait layout. The APK is signed with the local debug key, which is fine for
-sideloading.
+activity, an `AudioTrack` player, and an Android system TTS service. After
+installing the APK, select **OpenTalkIt TTS** in Android's Text-to-speech
+settings to use it as the system engine. Its English fallback uses Child
+personality with pitch 350, speed 130, Sung pitch quality, and Breathy vocal
+effort. Below 600 px wide the UI switches to a portrait layout. The APK is
+signed with the local debug key, which is fine for sideloading.
 
 ## Project Structure
 
