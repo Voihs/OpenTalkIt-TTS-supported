@@ -73,6 +73,20 @@ jobs:
       - name: Install .NET Android workload
         run: dotnet workload install android
 
+      - name: Create temporary debug signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/opentalkit-debug.keystore" \
+            -storepass android \
+            -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=OpenTalkIt Debug,O=OpenTalkIt,C=US" \
+            -noprompt
+          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/opentalkit-debug.keystore" >> "$GITHUB_ENV"
+
       - name: Build native libraries
         run: |
           mkdir -p "$GITHUB_WORKSPACE/dist/native"
@@ -86,20 +100,29 @@ jobs:
           mkdir -p artifacts
           for rid in android-arm64 android-x64; do
             dotnet publish OpenTalkIt/OpenTalkIt.csproj \
-              --configuration Debug \
+              --configuration Release \
               --framework net10.0-android \
               --runtime "$rid" \
               -p:OpenTalkItAndroid=true \
               -p:AndroidPackageFormat=apk
 
-            apk=$(find "OpenTalkIt/bin/Debug/net10.0-android/$rid" \
+            apk=$(find "OpenTalkIt/bin/Release/net10.0-android/$rid" \
               -type f -name '*.apk' -print -quit)
             if [[ -z "$apk" ]]; then
               echo "No APK was produced for $rid" >&2
               exit 1
             fi
-            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
-            cp "$apk" "artifacts/OpenTalkIt-$rid.apk"
+            aligned="artifacts/OpenTalkIt-$rid-aligned.apk"
+            signed="artifacts/OpenTalkIt-$rid.apk"
+            "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 -f 4 "$apk" "$aligned"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+              --ks "$ANDROID_KEYSTORE" \
+              --ks-key-alias androiddebugkey \
+              --ks-pass pass:android \
+              --key-pass pass:android \
+              --out "$signed" "$aligned"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$signed"
+            rm "$aligned"
           done
 
       - name: Upload APKs

@@ -65,8 +65,9 @@ successful **Build Android APK** run, and download its
 
 The workflow builds the native speech libraries and APKs; you do not need to
 install Android Studio or the NDK. The APKs use a debug signing key and are
-suitable for sideloading. After installing, select **OpenTalkIt TTS** in
-Android's Text-to-speech settings to use it as the system engine. Its English
+suitable for sideloading. Each run uses a temporary key, so uninstall an older
+build before installing a newer one. After installing, select **OpenTalkIt TTS**
+in Android's Text-to-speech settings to use it as the system engine. Its English
 fallback uses Child personality with pitch 350, speed 130, Sung pitch quality,
 and Breathy vocal effort. Below 600 px wide the UI switches to a portrait
 layout.
